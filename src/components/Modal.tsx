@@ -17,7 +17,7 @@ import {
 type AddModalProps = {
   addOpen: boolean;
   setAddOpen: (open: boolean) => void;
-  addProduct: (event: React.FormEvent<HTMLFormElement>) => Promise<void>;
+  addProduct: (form: FormData) => Promise<void>;
   location: string;
   locations: Array<{
     id: string;
@@ -60,7 +60,10 @@ export const AddModal = ({
             </Button>
           </div>
           <form
-            onSubmit={(event) => void addProduct(event)}
+            onSubmit={(event) => {
+              event.preventDefault();
+              void addProduct(new FormData(event.currentTarget));
+            }}
             className="grid gap-4 sm:grid-cols-2"
           >
             <TextField name="name" isRequired className="sm:col-span-2">

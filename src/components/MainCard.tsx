@@ -1,5 +1,6 @@
 import { Button, TabPanel } from "react-aria-components";
 import { AlertTriangle, PackagePlus, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { StockProgressBar } from "./StockProgressBar";
 import type { Product } from "../types";
 
@@ -7,7 +8,7 @@ type MainCardProps = {
   id: string;
   location: string;
   filtered: Product[];
-  removeProduct: (product: Product) => void;
+  removeProduct: (product: Product) => Promise<void>;
   updateStock: (product: Product, amount: number) => void;
 };
 
@@ -18,6 +19,7 @@ export const MainCard = ({
   removeProduct,
   updateStock,
 }: MainCardProps) => {
+  const [removingId, setRemovingId] = useState<string | null>(null);
   return (
     <TabPanel key={id} id={id}>
       {id === location && (
@@ -41,7 +43,17 @@ export const MainCard = ({
                 </div>
                 <Button
                   aria-label={`Remover ${product.name}`}
-                  onPress={() => void removeProduct(product)}
+                  isDisabled={removingId === product.id}
+                  onPress={() => {
+                    if (!window.confirm(`Remover "${product.name}" do inventário?`))
+                      return;
+                    setRemovingId(product.id);
+                    void removeProduct(product).finally(() =>
+                      setRemovingId((current) =>
+                        current === product.id ? null : current,
+                      ),
+                    );
+                  }}
                   className="flex size-8 items-center justify-center rounded-lg text-slate-300 outline-none hover:bg-rose-50 hover:text-rose-500 focus-visible:ring-2 focus-visible:ring-rose-400"
                 >
                   <Trash2 size={16} />
