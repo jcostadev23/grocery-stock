@@ -17,7 +17,7 @@ type TabBarProps = {
   query: string;
   setQuery: (query: string) => void;
   filtered: Product[];
-  removeProduct: (product: Product) => void;
+  removeProduct: (product: Product) => Promise<void>;
   updateStock: (product: Product, amount: number) => void;
 };
 
@@ -61,6 +61,7 @@ export const TabsBar = ({
 
         {locations.map(({ id }) => (
           <MainCard
+            key={id}
             id={id}
             filtered={filtered}
             location={location}
